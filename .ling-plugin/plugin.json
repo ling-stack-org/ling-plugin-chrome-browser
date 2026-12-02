@@ -1,12 +1,12 @@
 {
   "id": "official:chrome-browser",
   "displayName": "Ling for Chrome",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "manifestVersion": 2,
   "lingInterfaceVersion": "2",
   "sourceKind": "official-remote",
   "trustLevel": "official",
-  "description": "The signed Ling for Chrome extension and native messaging host.",
+  "description": "The Ling for Chrome extension and Native Messaging Host.",
   "trustSummary": "Official browser extension package. Browser actions remain subject to Ling approvals and the extension pairing session.",
   "platforms": ["darwin", "win32"],
   "contributions": [

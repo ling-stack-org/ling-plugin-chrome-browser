@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { releaseInputs, verifyNativeReleaseSignature } from "./release-inputs.mjs";
+import { releaseInputs, verifyNativeReleaseSignature, verifyOpenSourceNativeBuild } from "./release-inputs.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const [platform, arch] = process.argv.slice(2);
@@ -32,7 +32,6 @@ try {
   }
   if (release.channel === "stable") {
     const hostPath = resolve(staging, "runtime", host);
-    verifyNativeReleaseSignature(hostPath, platform);
     const hostMetadataPath = resolve(staging, "runtime/build-metadata.json");
     const hostMetadata = JSON.parse(await readFile(hostMetadataPath, "utf8"));
     const extensionMetadata = JSON.parse(await readFile(resolve(staging, "runtime/extension-build-metadata.json"), "utf8"));
@@ -40,10 +39,20 @@ try {
       || extensionMetadata.zipSha256 !== sha256(await readFile(resolve(staging, "runtime/ling-for-chrome.zip")))) {
       throw new Error("Chrome build metadata must match the selected source and extension archive.");
     }
-    await writeFile(hostMetadataPath, JSON.stringify({ ...hostMetadata,
-      hostSha256: sha256(await readFile(hostPath)),
-      signing: platform === "darwin" ? "developer-id" : "authenticode",
-    }, null, 2) + "\n");
+    const hostSha256 = sha256(await readFile(hostPath));
+    if (release.profile === "open-source") {
+      const signing = verifyOpenSourceNativeBuild(hostPath, platform);
+      const target = platform + "-" + arch;
+      if (hostMetadata.platform !== target || hostMetadata.executable !== host
+        || hostMetadata.hostSha256 !== hostSha256 || hostMetadata.signing !== signing) {
+        throw new Error("Native Host build metadata must match the open-source release bytes.");
+      }
+    } else {
+      verifyNativeReleaseSignature(hostPath, platform);
+      await writeFile(hostMetadataPath, JSON.stringify({ ...hostMetadata, hostSha256,
+        signing: platform === "darwin" ? "developer-id" : "authenticode",
+      }, null, 2) + "\n");
+    }
   }
   execFileSync(process.execPath, [
     resolve(root, "scripts/package-plugin.mjs"),
