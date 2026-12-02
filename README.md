@@ -1,6 +1,6 @@
 # Ling for Chrome Plugin
 
-This repository owns the Manifest V3 Ling for Chrome extension and the signed local Native Messaging Host. Ling Desktop still owns pairing, loopback session state, browser approvals and host registration.
+This repository owns the Manifest V3 Ling for Chrome extension and the local Native Messaging Host. Ling Desktop still owns pairing, loopback session state, browser approvals and host registration.
 
 ## Local build
 
